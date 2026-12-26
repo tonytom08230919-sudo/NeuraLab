@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neuralab"
+version = "1.0.0"
+description = "Local neural network experimentation, dissection and geometry workbench"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.1", "torch>=2.7", "torchvision>=0.22",
+    "Pillow>=10.4", "PySide6-Essentials>=6.8", "safetensors>=0.5", "scipy>=1.13"
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.11"]
+
+[project.scripts]
+neuralab = "neuralab.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["neuralab*"]
+
+[tool.setuptools.package-data]
+"neuralab.ui" = ["icons/*.svg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 108
+target-version = "py311"

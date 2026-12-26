@@ -1,0 +1,115 @@
+{
+  "checkpoints": 41,
+  "config": {
+    "data": {
+      "dim": 64,
+      "kind": "moons",
+      "n": 1600,
+      "noise": 0.13,
+      "off_noise": 0.0,
+      "seed": 42,
+      "source": "moons",
+      "standardize": false
+    },
+    "model": {
+      "kind": "graph",
+      "layers": [
+        {
+          "type": "flatten"
+        },
+        {
+          "activation": "tanh",
+          "type": "dense",
+          "units": 64
+        },
+        {
+          "p": 0.15,
+          "type": "dropout"
+        },
+        {
+          "activation": "tanh",
+          "type": "dense",
+          "units": 64
+        },
+        {
+          "p": 0.15,
+          "type": "dropout"
+        },
+        {
+          "type": "dense",
+          "units": 0
+        }
+      ]
+    },
+    "name": "长期轨迹复验",
+    "probe": {
+      "directions": 8,
+      "epsilon": 0.12,
+      "max_samples": 0,
+      "seed": 823,
+      "space": "all",
+      "split": "val"
+    },
+    "schema": 1,
+    "train": {
+      "batch": 96,
+      "cudnn_tf32": false,
+      "decay": 0.0,
+      "deterministic": true,
+      "device": "cuda",
+      "interval": 100,
+      "lr": 0.002,
+      "optimizer": "adam",
+      "seed": 7,
+      "steps": 4000,
+      "validate_every": 100
+    }
+  },
+  "elapsed": 13.49558960000104,
+  "env": {
+    "calculation_sources_sha256": "a8f1a681ab404b566073ac9be30ab1a9387b29c0a47f3b9a6f3e56a11af29605",
+    "cpu_threads": 4,
+    "cublas_workspace": ":4096:8",
+    "cuda": "13.4",
+    "cudnn": 92600,
+    "cudnn_tf32": false,
+    "deterministic": true,
+    "device": "cuda",
+    "driver": "617.14",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "gpu_memory": 34162016256,
+    "neuralab": "1.0.0",
+    "numpy": "2.4.6",
+    "precision": "highest",
+    "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "python": "3.11.18",
+    "pytorch": "2.15.0+cu134",
+    "system": "Windows-10-10.0.26300-SP0"
+  },
+  "final_state": "8cf52b88f3428c4d54d15f145121cd4d4d8239998d5a976d153ae46a7cb6a51f",
+  "fork": {
+    "layer": "L4",
+    "origin": "1ca21e20d0a7c0fd8a48ccd4c0a20b11ff2265c8dd8e66182a07cdbf03e50cfd",
+    "rank": 8,
+    "step": 40
+  },
+  "logits_max_abs": 0.0,
+  "open_seconds": 0.3868072999994183,
+  "original_preserved": true,
+  "replay": {
+    "actual": "1ca21e20d0a7c0fd8a48ccd4c0a20b11ff2265c8dd8e66182a07cdbf03e50cfd",
+    "checked": 42,
+    "errors": [],
+    "from": 3700,
+    "kind": "replayed",
+    "max_loss_error": 0.0,
+    "mismatch": null,
+    "reference": "1ca21e20d0a7c0fd8a48ccd4c0a20b11ff2265c8dd8e66182a07cdbf03e50cfd",
+    "steps": 42
+  },
+  "rows": 240,
+  "run": "2aa32584b0b34b72",
+  "status": "ok",
+  "target_loss": 0.007648283615708351,
+  "target_state": "1ca21e20d0a7c0fd8a48ccd4c0a20b11ff2265c8dd8e66182a07cdbf03e50cfd"
+}

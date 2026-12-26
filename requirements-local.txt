@@ -1,0 +1,15 @@
+# This workstation's direct dependencies, Python 3.11.18.
+# The two +cu134 distributions come from the reference CUDA environment.
+# On other devices select matching torch / torchvision wheels first.
+numpy==2.4.6
+pillow==13.0.0
+PySide6_Essentials==6.11.0
+shiboken6==6.11.0
+safetensors==0.8.0
+scipy==1.17.1
+torch==2.15.0+cu134
+torchvision==0.29.2+cu134
+
+# Validation tools
+pytest==9.2.0
+ruff==0.17.8

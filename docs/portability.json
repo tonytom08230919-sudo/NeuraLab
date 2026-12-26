@@ -1,0 +1,160 @@
+{
+  "calculation_sources_sha256": "a8f1a681ab404b566073ac9be30ab1a9387b29c0a47f3b9a6f3e56a11af29605",
+  "checksums": {
+    "conv_ranks": {
+      "bad": [],
+      "files": 131
+    },
+    "rank": {
+      "bad": [],
+      "files": 11
+    },
+    "ranks": {
+      "bad": [],
+      "files": 355
+    },
+    "replication": {
+      "bad": [],
+      "files": 1350
+    },
+    "response": {
+      "bad": [],
+      "files": 11
+    }
+  },
+  "continued_to": 263,
+  "identical": {
+    "actual_radii": {
+      "dtype": "float32",
+      "shape": [
+        8,
+        240,
+        8
+      ]
+    },
+    "clean_acc": {
+      "dtype": "float64",
+      "shape": [
+        9
+      ]
+    },
+    "clean_pred": {
+      "dtype": "int16",
+      "shape": [
+        9,
+        240
+      ]
+    },
+    "ids": {
+      "dtype": "int64",
+      "shape": [
+        240
+      ]
+    },
+    "labels": {
+      "dtype": "int64",
+      "shape": [
+        240
+      ]
+    },
+    "noisy_pred": {
+      "dtype": "int16",
+      "shape": [
+        8,
+        9,
+        240,
+        8
+      ]
+    },
+    "prob_change": {
+      "dtype": "float32",
+      "shape": [
+        8,
+        9,
+        240
+      ]
+    },
+    "rows": {
+      "dtype": "int64",
+      "shape": [
+        240
+      ]
+    },
+    "summary.delta_acc": {
+      "dtype": "float64",
+      "shape": [
+        8,
+        9
+      ]
+    },
+    "summary.delta_flip": {
+      "dtype": "float64",
+      "shape": [
+        8,
+        9
+      ]
+    },
+    "summary.flip": {
+      "dtype": "float64",
+      "shape": [
+        8,
+        9
+      ]
+    },
+    "summary.gained": {
+      "dtype": "float64",
+      "shape": [
+        8,
+        9
+      ]
+    },
+    "summary.lost": {
+      "dtype": "float64",
+      "shape": [
+        8,
+        9
+      ]
+    },
+    "summary.noisy_acc": {
+      "dtype": "float64",
+      "shape": [
+        8,
+        9
+      ]
+    },
+    "summary.prob_change": {
+      "dtype": "float64",
+      "shape": [
+        8,
+        9
+      ]
+    }
+  },
+  "predictions": 138240,
+  "replay": {
+    "actual": "cd34a9fdeb8ccf93be62da8d4cc40c85bf997c9dc9c7e71eb9eae3269a701f7f",
+    "checked": 213,
+    "errors": [],
+    "from": 0,
+    "kind": "replayed",
+    "max_loss_error": 0.0,
+    "mismatch": null,
+    "reference": "cd34a9fdeb8ccf93be62da8d4cc40c85bf997c9dc9c7e71eb9eae3269a701f7f",
+    "steps": 213
+  },
+  "snapshot": {
+    "actual": "53f5293ed8759fb20c0ac4c8f35dafae28a4d24dc91a83cb21794151cacb2c9b",
+    "checked": 0,
+    "errors": [],
+    "from": 260,
+    "kind": "snapshot",
+    "max_loss_error": 0.0,
+    "mismatch": null,
+    "reference": "53f5293ed8759fb20c0ac4c8f35dafae28a4d24dc91a83cb21794151cacb2c9b",
+    "steps": 0
+  },
+  "source": "6fbb59ff5b8149cc",
+  "status": "ok",
+  "step": 260,
+  "target_step": 213
+}

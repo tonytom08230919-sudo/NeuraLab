@@ -1,0 +1,6 @@
+{
+  "features.csv": "65ecd51a8bdd48b028dcfa4691434d1d322c1e634000aada665eaab7a088bad9",
+  "stripes.npz": "331d3a73e59fc7ce496cd83aac86a3ce1fe555e185252362cf92a98c7e3ab678",
+  "residual.safetensors": "ea164eda96e815bfb14c4670f914fe84e2bb71dbc2fb5d7e8cc30befa34c3d03",
+  "reference.npz": "7ff99577d7a153249992489265229ef5ecfd90d59458c82d8b6fa99d02d4edc5"
+}
