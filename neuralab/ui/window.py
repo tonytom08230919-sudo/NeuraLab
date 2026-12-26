@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from neuralab import __version__
-from neuralab.config import ROOT, default_config, json_text, lab_root
+from neuralab.config import DATA_ROOT, ROOT, default_config, guide_path, json_text, lab_root
 
 from .anatomy import Anatomy
 from .bridge import Bridge
@@ -1211,7 +1211,10 @@ class Window(QMainWindow):
         args = {}
         if restore:
             path, _ = QFileDialog.getOpenFileName(
-                self, "选择受信任的 NeuraLab 实验库备份", str(ROOT / "backups"), "NeuraLab 实验库 (*.zip)"
+                self,
+                "选择受信任的 NeuraLab 实验库备份",
+                str(DATA_ROOT / "backups"),
+                "NeuraLab 实验库 (*.zip)",
             )
             if not path:
                 return
@@ -1219,7 +1222,7 @@ class Window(QMainWindow):
         dest = QFileDialog.getExistingDirectory(
             self,
             "还原到所选位置的新子目录" if restore else "备份所有实验、模型及冻结样本到新 ZIP 文件",
-            str(ROOT),
+            str(DATA_ROOT),
         )
         if not dest:
             return
@@ -1248,7 +1251,7 @@ class Window(QMainWindow):
         self.status("实验库校验通过  ·  " + data["path"])
 
     def open_library(self):
-        directory = QFileDialog.getExistingDirectory(self, "选择可信的实验库目录", str(ROOT))
+        directory = QFileDialog.getExistingDirectory(self, "选择可信的实验库目录", str(DATA_ROOT))
         if not directory:
             return
         root = Path(directory).resolve()
@@ -1381,7 +1384,7 @@ class Window(QMainWindow):
         l = box(True, 14, 9, q)
         reader = QTextBrowser()
         reader.setOpenExternalLinks(False)
-        path = ROOT / "docs" / "工作台指南.md"
+        path = guide_path()
         reader.setMarkdown(
             path.read_text("utf-8")
             if path.exists()

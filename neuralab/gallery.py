@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .config import ROOT, lab_root
+from .config import DATA_ROOT, lab_root
 from .store import save_json
 
 
@@ -229,7 +229,7 @@ def capture(home, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--home", type=Path, default=lab_root())
-    parser.add_argument("--output", type=Path, default=ROOT / "docs" / "figures")
+    parser.add_argument("--output", type=Path, default=DATA_ROOT / "docs" / "figures")
     args = parser.parse_args()
     capture(args.home.resolve(), args.output)
 

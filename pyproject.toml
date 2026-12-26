@@ -4,8 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "neuralab"
-version = "1.0.0"
+dynamic = ["version"]
 description = "Local neural network experimentation, dissection and geometry workbench"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=2.1", "torch>=2.7", "torchvision>=0.22",
@@ -17,6 +18,15 @@ dev = ["pytest>=8", "ruff>=0.11"]
 
 [project.scripts]
 neuralab = "neuralab.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/tonytom08230919-sudo/NeuraLab"
+
+[tool.setuptools.dynamic]
+version = {attr = "neuralab.__version__"}
+
+[tool.setuptools.data-files]
+"share/neuralab" = ["docs/工作台指南.md"]
 
 [tool.setuptools.packages.find]
 include = ["neuralab*"]

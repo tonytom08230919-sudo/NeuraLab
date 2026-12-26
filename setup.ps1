@@ -20,21 +20,28 @@ function Invoke-NeuraLabPython {
     if ($LASTEXITCODE -ne 0) { throw "Python exited with code $LASTEXITCODE" }
 }
 
+function Get-NeuraLabInterpreter {
+    if ($SharedPython -and (Test-Path -LiteralPath $SharedPython -PathType Leaf)) {
+        return $SharedPython
+    }
+    $Probe = "import sys; assert sys.version_info >= (3,11); print(sys.executable)"
+    foreach ($Name in @("py.exe", "python.exe")) {
+        $App = Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $App) { continue }
+        if ($Name -eq "python.exe" -and $App.Source -like "*\WindowsApps\python.exe") { continue }
+        $ProbeArgs = @("-c", $Probe)
+        if ($Name -eq "py.exe") { $ProbeArgs = @("-3") + $ProbeArgs }
+        $Path = & $App.Source @ProbeArgs
+        if ($LASTEXITCODE -eq 0 -and $Path) { return $Path.Trim() }
+    }
+    throw "Use .\setup.ps1 -Python 'C:\Path\To\python.exe' (Python 3.11+)."
+}
+
 Push-Location -LiteralPath $Root
 try {
     if (-not (Test-Path -LiteralPath $LocalPython -PathType Leaf)) {
         if ($TestOnly) { throw "Project environment missing. Run setup.ps1 first." }
-        if (-not $Python) {
-            if ($SharedPython -and (Test-Path -LiteralPath $SharedPython -PathType Leaf)) {
-                $Python = $SharedPython
-            } elseif (Get-Command py.exe -ErrorAction SilentlyContinue) {
-                $Python = (& py.exe -3 -c "import sys; print(sys.executable)").Trim()
-            } elseif (Get-Command python.exe -ErrorAction SilentlyContinue) {
-                $Python = (& python.exe -c "import sys; print(sys.executable)").Trim()
-            } else {
-                throw "Use .\setup.ps1 -Python 'C:\Path\To\python.exe' (Python 3.11+)."
-            }
-        }
+        if (-not $Python) { $Python = Get-NeuraLabInterpreter }
         $Python = (Resolve-Path -LiteralPath $Python).Path
         Invoke-NeuraLabPython $Python @("-c","import sys; assert sys.version_info >= (3,11), 'Requires Python 3.11+'")
         $VenvArgs = @("-m","venv")
@@ -56,9 +63,10 @@ try {
         if ($TorchIndexUrl) {
             Invoke-NeuraLabPython $LocalPython ($PipArgs + @("--index-url",$TorchIndexUrl,"torch>=2.7","torchvision>=0.22"))
         }
-        $Deps = @("numpy>=2.1","torch>=2.7","torchvision>=0.22","Pillow>=10.4",
-                  "PySide6-Essentials>=6.8","safetensors>=0.5","scipy>=1.13")
-        if ($Dev) { $Deps += @("pytest>=8","ruff>=0.11") }
+        $ReadDeps = "import tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; print(*p['dependencies'],sep=chr(10))"
+        if ($Dev) { $ReadDeps += "; print(*p['optional-dependencies']['dev'],sep=chr(10))" }
+        $Deps = @(Invoke-NeuraLabPython $LocalPython @("-c",$ReadDeps))
+        if (-not $Deps.Count) { throw "No dependencies found in pyproject.toml" }
         Invoke-NeuraLabPython $LocalPython ($PipArgs + $Deps)
     }
     Invoke-NeuraLabPython $LocalPython @("-m","pip","check")

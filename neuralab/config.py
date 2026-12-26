@@ -4,12 +4,40 @@ from __future__ import annotations
 
 import json
 import os
+import site
+import sys
 from pathlib import Path
 
 from . import SCHEMA
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_LAB = ROOT / "labdata"
+
+
+def _writable_root(root):
+    """Keep existing source libraries in place. Installed wheels may be read-only."""
+    if (root / "pyproject.toml").is_file() and (root / "Start-NeuraLab.cmd").is_file():
+        return root
+    if os.name == "nt":
+        parent = os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local"
+    else:
+        parent = os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share"
+    return Path(parent) / "NeuraLab"
+
+
+def guide_path():
+    """Resolve F1 help for a source checkout, --target, virtualenv or user install."""
+    guide = "工作台指南.md"
+    if ROOT == DATA_ROOT:
+        return ROOT / "docs" / guide
+    for base in (ROOT, Path(sys.prefix), Path(site.getuserbase())):
+        path = base / "share" / "neuralab" / guide
+        if path.is_file():
+            return path
+    return ROOT / "share" / "neuralab" / guide
+
+
+DATA_ROOT = _writable_root(ROOT)
+DEFAULT_LAB = DATA_ROOT / "labdata"
 
 DATASETS = {
     "moons": "双月",

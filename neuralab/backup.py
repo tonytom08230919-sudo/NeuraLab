@@ -15,7 +15,7 @@ from contextlib import closing
 from pathlib import Path, PureWindowsPath
 
 from . import SCHEMA, __version__
-from .config import ROOT, lab_root
+from .config import DATA_ROOT, lab_root
 from .store import digest_file, new_id
 
 DIRECTORIES = ("bases", "datasets", "samples", "snapshots", "results")
@@ -280,7 +280,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.op == "create":
-            result = create(args.home, args.out or ROOT / "backups" / (default_name() + ".zip"))
+            result = create(args.home, args.out or DATA_ROOT / "backups" / (default_name() + ".zip"))
         elif args.op == "verify":
             result = verify(args.archive)
         else:
