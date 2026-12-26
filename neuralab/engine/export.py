@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+from neuralab.crossings import paired_counts, with_crossings
 from neuralab.store import atomic_file, digest_file, new_id, save_json
 
 from .models import Graph
@@ -74,6 +75,8 @@ def _flatten(value, target, prefix):
 
 def export_values(out, result, prefix="analysis"):
     out = Path(out)
+    if result.get("kind") == "response":
+        result = with_crossings(result)
     values = {}
     schema = _flatten(result, values, prefix)
     save_json(out / f"{prefix}.json", schema)
@@ -127,6 +130,7 @@ def export_values(out, result, prefix="analysis"):
     if result.get("kind") == "rank":
         _records(out / f"{prefix}.rank.csv", result["rows"])
     if result.get("kind") == "response":
+        _records(out / f"{prefix}.crossings.csv", list(paired_counts(result)))
         _records(
             out / f"{prefix}.response.csv",
             [

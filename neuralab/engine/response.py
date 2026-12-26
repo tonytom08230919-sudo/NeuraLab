@@ -8,6 +8,8 @@ from typing import NamedTuple
 import numpy as np
 import torch
 
+from neuralab.crossings import with_crossings
+
 from .interventions import prepare, reconstruct_svd
 from .metrics import apply_radius, paired_metrics, probe_batch_size, subset, unit_directions
 from .models import Factors, Graph, graph_copy, matrix, replace_factors, stable_svd, weight_module
@@ -187,7 +189,7 @@ def response_map(session, request, progress=None, cancel=None):
     ref = flips[:, -1:]
     rates = flips.mean(axis=(2, 3))
     accuracy = (noisy == y[None, None, :, None]).mean(axis=(2, 3))
-    return {
+    result = {
         "kind": "response",
         "run": session.rid,
         "step": session.step,
@@ -215,3 +217,4 @@ def response_map(session, request, progress=None, cancel=None):
             "prob_change": shift.mean(axis=2, dtype=np.float64),
         },
     }
+    return with_crossings(result, flips)

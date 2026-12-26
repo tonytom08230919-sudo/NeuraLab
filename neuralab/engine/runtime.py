@@ -68,7 +68,15 @@ def core_digest():
     h = hashlib.sha256()
     files = [
         root / f
-        for f in ("__init__.py", "config.py", "store.py", "pathways.py", "neighbors.py", "stats.py")
+        for f in (
+            "__init__.py",
+            "config.py",
+            "store.py",
+            "pathways.py",
+            "neighbors.py",
+            "stats.py",
+            "crossings.py",
+        )
     ]
     for f in sorted(
         [*files, *(root / "engine").glob("*.py")], key=lambda p: p.relative_to(root).as_posix()
