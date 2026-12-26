@@ -6,7 +6,10 @@ import numpy as np
 from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtWidgets import QCheckBox, QFrame, QLineEdit, QSizePolicy, QStackedWidget, QWidget
 
+from neuralab.crossings import with_crossings
+
 from .dialogs import RawDialog, message
+from .directions import DirectionDialog
 from .fields import SpaceView
 from .neighbors import NeighborDialog
 from .plots import Curve
@@ -172,7 +175,9 @@ class Research(QFrame):
         self.badge = label("", QUIET, 11)
         self.neighbors = btn("局部邻域", "nodes")
         self.neighbors.clicked.connect(self.local_geometry)
-        l.addLayout(row(self.badge, None, self.neighbors, self.next))
+        self.directions = btn("方向轨迹", "chart", tip="沿同一方向查看首次翻转、恢复和每个半径的预测")
+        self.directions.clicked.connect(self.inspect_direction)
+        l.addLayout(row(self.badge, None, self.neighbors, self.directions, self.next))
         self.run.clicked.connect(self.compute)
         self.method.currentIndexChanged.connect(self.change_method)
         self.other.currentIndexChanged.connect(self._endpoint)
@@ -293,6 +298,7 @@ class Research(QFrame):
         self.readout.clear()
         self.next.hide()
         self.neighbors.hide()
+        self.directions.hide()
         self.raw.setEnabled(False)
         self.export.setEnabled(False)
         self.space.set(None)
@@ -365,6 +371,8 @@ class Research(QFrame):
 
     def set_result(self, r, oid):
         k = r["kind"]
+        if k == "response":
+            r = with_crossings(r)
         self.method.setCurrentIndex(self.method.findData(k))
         self.clear()
         self.result = r
@@ -411,6 +419,7 @@ class Research(QFrame):
         self.context.setText(f"{r.get('layer') or '模型'}   /   STEP {r['step']:,}{desc}")
         self.badge.setText(f"记录 {oid[:8]}    ·    {r['elapsed']:.2f} s    ·    右键导出图表")
         self.neighbors.setVisible(k == "pca" and len(r["rows"]) > 1)
+        self.directions.setVisible(k == "response")
         if k in ("trajectory", "pca", "surface"):
             self.space.set(r)
             if k == "surface":
@@ -649,7 +658,14 @@ class Research(QFrame):
         self.detail.setText(
             f"翻转率 {pct(s['flip'][i, -1])} → {pct(s['flip'][i, j])}   ·   {s['delta_flip'][i, j] * 100:+.3f} pp    ·    新增 {plus}   消失 {minus}   /   {n:,} 次扰动"
         )
-        _, direction = event_at(r, i, j, self.mode.currentData())
+        mode = self.mode.currentData()
+        if mode in ("ever_flip", "delta_ever_flip", "returned", "first_flip"):
+            self.detail.setText(
+                f"累计翻转 {pct(s['ever_flip'][i, -1])} → {pct(s['ever_flip'][i, j])}   ·   "
+                f"{s['delta_ever_flip'][i, j] * 100:+.3f} pp    ·    本格首次 {round(s['first_flip'][i, j] * n):,}   "
+                f"已恢复 {round(s['returned'][i, j] * n):,}   /   {n:,} 对方向"
+            )
+        _, direction = event_at(r, i, j, mode)
         self.next.setText("追踪配对事件" if direction is not None else "预览此条件")
         self.next.show()
 
@@ -665,6 +681,44 @@ class Research(QFrame):
         if dialog.exec() and dialog.chosen is not None:
             self.chosen.emit(dialog.chosen)
 
+    def inspect_direction(self):
+        if not self.result or self.result["kind"] != "response" or self.current_point is None:
+            return
+        dialog = DirectionDialog(self, self.result, self.current_point, self.mode.currentData())
+        if dialog.exec() and dialog.chosen is not None:
+            i, j, idx, direction = dialog.chosen
+            self.response.cell = (i, j)
+            self.response.update()
+            self.pick_response(i, j)
+            self._emit_direction(i, j, idx, direction)
+
+    def _emit_direction(self, i, j, idx, direction):
+        r = self.result
+        expected = None
+        if direction is not None:
+            expected = {
+                "observation": self.record,
+                "state": r.get("state"),
+                "operations": []
+                if j == r["base_index"]
+                else [{"kind": "rank", "layer": r["layer"], "rank": r["ranks"][j]}],
+                "clean": int(r["clean_pred"][r["base_index"], idx]),
+                "perturbed": int(r["noisy_pred"][i, r["base_index"], idx, direction]),
+                "edit": int(r["noisy_pred"][i, j, idx, direction]),
+                "radius": float(r["actual_radii"][i, idx, direction]),
+            }
+        self.event_picked.emit(
+            {
+                "origin": [r["run"], r["step"]],
+                "layer": r["layer"],
+                "rank": r["ranks"][j],
+                "probe": {**r["probe"], "epsilon": r["radii"][i]},
+                "row": int(r["rows"][idx]),
+                "direction": direction,
+                "expected": expected,
+            }
+        )
+
     def jump(self):
         r = self.result
         if not r or self.current_point is None:
@@ -672,16 +726,7 @@ class Research(QFrame):
         if r["kind"] == "response":
             i, j = self.current_point
             row, direction = event_at(r, i, j, self.mode.currentData())
-            self.event_picked.emit(
-                {
-                    "origin": [r["run"], r["step"]],
-                    "layer": r["layer"],
-                    "rank": r["ranks"][j],
-                    "probe": {**r["probe"], "epsilon": r["radii"][i]},
-                    "row": int(r["rows"][row]),
-                    "direction": direction,
-                }
-            )
+            self._emit_direction(i, j, row, direction)
             return
         i = int(self.current_point)
         if r["kind"] == "trajectory":

@@ -25,6 +25,7 @@ def capture(home, output):
 
     from .ui.create import CreateDialog
     from .ui.dialogs import SensitivityDialog
+    from .ui.directions import DirectionDialog
     from .ui.neighbors import NeighborDialog
     from .ui.theme import apply_theme
     from .ui.window import Window
@@ -143,6 +144,16 @@ def capture(home, output):
             window.research.response.cell = (4, 2)
             window.research.pick_response(4, 2)
             shot("response")
+            r = window.research.result
+            i, j = np.unravel_index(np.argmax(r["summary"]["returned"]), r["summary"]["returned"].shape)
+            if r["summary"]["returned"][i, j] == 0:
+                i, j = 4, 2
+            dialog = DirectionDialog(window, r, (int(i), int(j)), "returned")
+            if r["summary"]["returned"][i, j]:
+                dialog.group.setCurrentIndex(dialog.group.findData("returned"))
+            dialog.show()
+            shot("directions", dialog)
+            dialog.close()
         activate("moons", "ggn")
         shot("effective")
         activate("moons", "trajectory")

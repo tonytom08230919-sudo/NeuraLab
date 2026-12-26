@@ -642,6 +642,11 @@ class Window(QMainWindow):
         m = res["metrics"]
         if self.state["verify"]["kind"] == "failed":
             self.error("此训练步的重放校验失败，已禁用续训与分支。", json_text(self.state["verify"], True))
+        elif trace.get("event_check", {}).get("matched") is False:
+            self.status(
+                "单样本复算与扫描记录不一致，请在原始数据中核对 trace.event_check。可能存在批次精度差异或随机操作。",
+                bad=True,
+            )
         else:
             desc = (
                 "快速预览"
@@ -651,6 +656,7 @@ class Window(QMainWindow):
             self.status(
                 f"{desc}   ·   {m['base']['n']:,} 个样本    /    {m['changed']:,} 个改判"
                 f"    ·    Δx = {num(trace['input_delta'])}    ·    {len(self.operations)} 项干预"
+                + ("    ·    方向复核通过" if trace.get("event_check", {}).get("matched") else "")
             )
 
     def set_layer_ui(self, name):
@@ -1040,7 +1046,11 @@ class Window(QMainWindow):
         self.sample = {"row": event["row"]}
         self.probe = dict(event["probe"])
         if event["direction"] is not None:
-            self.sample["draw"] = {"index": event["direction"], "params": dict(self.probe)}
+            self.sample["draw"] = {
+                "index": event["direction"],
+                "params": dict(self.probe),
+                "expected": event.get("expected"),
+            }
         self.decision.group.setCurrentIndex(0)
         self.rail.split.setCurrentIndex(self.rail.split.findData(self.probe["split"]))
         self.rail.set_split_count(self.state)

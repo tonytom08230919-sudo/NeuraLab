@@ -145,6 +145,23 @@ def layer_data(net, key):
     }
 
 
+def _check_paired_event(trace, sample, operations, state):
+    """Flag batch-size/numeric differences when following a measured ray into the inspector."""
+    expected = (sample.get("draw") or {}).get("expected")
+    if not expected or operations != expected["operations"]:
+        return
+    if sample.get("random_radius") or sample.get("delta") or sample.get("plane_delta") is not None:
+        return
+    checks = {
+        "state": not expected.get("state") or expected["state"] == state,
+        "clean": expected["clean"] == trace["base"]["pred"],
+        "perturbed": expected["perturbed"] == trace["perturbed"]["pred"],
+        "edit": expected["edit"] == trace["edit"]["pred"],
+        "radius": bool(np.isclose(expected["radius"], trace["input_delta"], rtol=1e-5, atol=1e-7)),
+    }
+    trace["event_check"] = {"matched": all(checks.values()), "checks": checks, "expected": expected}
+
+
 def inspect(session, request, *, cancel=None):
     layer = request["layer"]
     operations = request.get("operations", [])
@@ -155,6 +172,8 @@ def inspect(session, request, *, cancel=None):
     elif int(opts["row"]) not in session.data.splits[subset(session, request.get("probe"))[0]["split"]]:
         raise ValueError("所选样本与当前数据划分不符，请重新选择。")
     trace = trace_sample(session, v, layer, opts)
+    state = session.state_hash()
+    _check_paired_event(trace, opts, operations, state)
     base = layer_data(session.net, layer)
     edited = layer_data(v.net, layer) if v.log else base
     q = dict(request.get("probe", {}))
@@ -181,7 +200,7 @@ def inspect(session, request, *, cancel=None):
         "can_project": (session.data.plane is not None and first_linear(session.net, layer)),
         "parameters": sum(p.numel() for p in v.net.parameters()),
         "base_parameters": sum(p.numel() for p in session.net.parameters()),
-        "state": session.state_hash(),
+        "state": state,
         "data_hash": session.data.fingerprint(),
         "verification": session.verification,
     }

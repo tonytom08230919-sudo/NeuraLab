@@ -334,11 +334,52 @@ def run():
         assert g.current_point == (1, 1)
         export(g.response, "paired_grid.svg")
         captured = g.result
-        click(g.next)
+        assert captured["first_flip_index"].shape == (4, 240, 8)
+        for mode in ("first_flip", "ever_flip", "delta_ever_flip", "returned", "delta_flip"):
+            g.mode.setCurrentIndex(g.mode.findData(mode))
+            assert g.response.mode == mode and g.current_point == (1, 1)
+
+        def explore(dialog):
+            assert len(dialog.pairs) == 1920 and dialog.table.currentRow() == 1
+            np.testing.assert_array_equal(dialog.now, captured["summary"]["flip"][:, 1])
+            dialog.rank.setCurrentIndex(dialog.b)
+            dialog.group.setCurrentIndex(dialog.group.findData("earlier"))
+            assert not dialog.trace.isEnabled() and dialog.table.rowCount() == 0
+            dialog.group.setCurrentIndex(0)
+            dialog.rank.setCurrentIndex(0)
+            dialog.agree.setChecked(True)
+            assert dialog.trace.isEnabled() and dialog.table.rowCount() == 3
+            dialog.position.setValue(1)
+            click(dialog.next)
+            assert dialog.position.value() == 2
+            dialog.view_mode.setCurrentIndex(1)
+            dialog.focus_radius(0.245)
+            assert dialog.curve.playhead == 0.25 and dialog.table.currentRow() == 2
+            export(dialog.curve, "direction.svg")
+            dialog.reject()
+
+        modal(explore)
+        click(g.directions)
+        process()
+        picked = []
+
+        def follow(dialog):
+            picked.append(dialog.pair)
+            click(dialog.trace)
+
+        modal(follow)
+        click(g.directions)
         wait_for()
         assert w.result["edit"]["stats"]["rank"] == 3 and w.probe["epsilon"] == 0.12
         assert w.result["metrics"]["edit"]["flip"] == captured["summary"]["flip"][1, 1]
         trace = w.result["trace"]
+        row, direction = picked[0]
+        assert trace["event_check"]["matched"] and trace["event_check"]["expected"]["observation"]
+        assert trace["row"] == captured["rows"][row]
+        assert w.sample["draw"]["index"] == direction
+        assert trace["edit"]["pred"] == captured["noisy_pred"][1, 1, row, direction]
+        assert trace["perturbed"]["pred"] == captured["noisy_pred"][1, -1, row, direction]
+        assert np.isclose(trace["input_delta"], captured["actual_radii"][1, row, direction])
         assert trace["base"]["pred"] == trace["perturbed"]["pred"] != trace["edit"]["pred"]
         w.nav(0)
         w.seek(113)

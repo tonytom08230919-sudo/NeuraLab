@@ -15,6 +15,10 @@ from .theme import SUB, TEAL, TEXT, num
 MODES = {
     "delta_flip": "翻转率变化",
     "flip": "翻转率",
+    "ever_flip": "累计翻转率",
+    "delta_ever_flip": "累计翻转率变化",
+    "first_flip": "首次测得翻转",
+    "returned": "翻转后已恢复",
     "gained": "新增翻转",
     "lost": "消失翻转",
     "delta_acc": "扰动准确率变化",
@@ -40,6 +44,19 @@ def event_at(result, i, j, mode):
             mask = gained | lost
     elif mode == "flip":
         mask = flipped[j]
+    elif mode in ("first_flip", "ever_flip", "delta_ever_flip", "returned"):
+        first = result["first_flip_index"]
+        seen = (first[j] >= 0) & (first[j] <= i)
+        if mode == "first_flip":
+            mask = first[j] == i
+        elif mode == "returned":
+            mask = seen & ~flipped[j]
+        elif mode == "delta_ever_flip":
+            base = first[result["base_index"]]
+            other = (base >= 0) & (base <= i)
+            mask = (seen & ~other) if effect >= 0 else (other & ~seen)
+        else:
+            mask = seen
     elif mode == "delta_acc":
         correct = pred == result["labels"][None, :, None]
         mask = (correct[j] & ~correct[-1]) if effect >= 0 else (correct[-1] & ~correct[j])
@@ -48,9 +65,8 @@ def event_at(result, i, j, mode):
     else:
         # Probability shift is averaged over directions for each sample.
         return int(result["prob_change"][i, j].argmax()), None
-    indices = np.argwhere(mask)
-    if len(indices):
-        return tuple(map(int, indices[0]))
+    if mask.any():
+        return divmod(int(mask.argmax()), mask.shape[1])
     return 0, None
 
 

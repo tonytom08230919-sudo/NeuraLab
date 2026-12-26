@@ -83,6 +83,20 @@ def pair_mask(result, j, group="all", same_clean=False):
     return mask
 
 
+def selected_rates(result, j, mask):
+    """Endpoint and cumulative rates for a fixed subset of sample/direction pairs."""
+    n = int(mask.sum())
+    if not n:
+        raise ValueError("当前筛选没有匹配的方向。")
+    if n == mask.size:
+        return tuple(result["summary"][key][:, j] for key in ("flip", "ever_flip"))
+    t = result["first_flip_index"][j]
+    freq = np.bincount(t[mask] + 1, minlength=len(result["radii"]) + 1)
+    clean = result["clean_pred"][j, :, None]
+    now = [np.count_nonzero((p != clean) & mask) for p in result["noisy_pred"][:, j]]
+    return np.asarray(now) / n, np.cumsum(freq[1:]) / n
+
+
 def paired_counts(result):
     """Disjoint groups per rank. The returned subset can overlap any observed group."""
     base = result["base_index"]

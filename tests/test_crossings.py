@@ -5,9 +5,11 @@ import csv
 import numpy as np
 import pytest
 
-from neuralab.crossings import PAIR_GROUPS, pair_mask, paired_counts, with_crossings
+from neuralab.crossings import PAIR_GROUPS, pair_mask, paired_counts, selected_rates, with_crossings
 from neuralab.engine.export import export_values
+from neuralab.engine.inspection import inspect
 from neuralab.engine.portable import restore_arrays
+from neuralab.ui.response import event_at
 
 
 @pytest.fixture
@@ -66,6 +68,32 @@ def test_censoring_does_not_bias_pair_ordering(legacy):
     for row in counts:
         assert sum(row[group] for group in PAIR_GROUPS) == row["pairs"]
     assert counts[2]["same"] == 4 and counts[2]["neither"] == 2
+
+
+def test_measured_events_and_filtered_denominators(legacy):
+    r = with_crossings({**legacy, "labels": np.zeros(3, dtype=int)})
+    assert event_at(r, 2, 0, "returned") == (0, 0)
+    assert event_at(r, 3, 0, "first_flip") == (0, 1)
+    assert event_at(r, 2, 0, "delta_ever_flip") == (0, 1)
+    assert event_at(r, 0, 0, "ever_flip") == (0, None)
+    now, ever = selected_rates(r, 0, pair_mask(r, 0, "returned"))
+    np.testing.assert_array_equal(now, [0, 1, 0, 1])
+    np.testing.assert_array_equal(ever, [0, 1, 1, 1])
+    with pytest.raises(ValueError, match="筛选"):
+        selected_rates(r, 0, np.zeros((3, 2), dtype=bool))
+
+
+def test_following_changed_event_is_explicit(session):
+    operations = [{"kind": "rank", "layer": "L3", "rank": 2}]
+    probe = {**session.cfg["probe"], "directions": 3, "epsilon": 0.2}
+    expected = {"operations": operations, "clean": 1, "perturbed": 0, "edit": 5, "radius": 0.2}
+    row = int(session.data.splits[probe["split"]][0])
+    sample = {"row": row, "draw": {"index": 1, "params": probe, "expected": expected}}
+    req = {"layer": "L3", "operations": operations, "sample": sample, "probe": probe}
+    check = inspect(session, req)["trace"]["event_check"]
+    assert not check["matched"] and not check["checks"]["edit"] and check["checks"]["radius"]
+    # Subsequent edits are new conditions, so don't report a replay failure.
+    assert "event_check" not in inspect(session, {**req, "operations": []})["trace"]
 
 
 def test_old_arrays_gain_reproducible_tables_without_retraining(legacy, tmp_path):
