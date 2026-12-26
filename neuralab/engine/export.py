@@ -14,6 +14,7 @@ from neuralab.crossings import paired_counts, with_crossings
 from neuralab.store import atomic_file, digest_file, new_id, save_json
 
 from .models import Graph
+from .runtime import source_identity
 
 
 def _table(path, names, rows):
@@ -179,6 +180,7 @@ def export_run(session, *, root=None, result=None, include_data=True):
         {
             **info,
             "exported_step": session.step,
+            "exported_with": source_identity(),
             "verification": session.verification,
             "data": session.data.summary(),
         },

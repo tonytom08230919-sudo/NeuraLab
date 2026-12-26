@@ -9,6 +9,7 @@ from .affine import capture_affine
 from .interventions import Prepared, first_linear, prepare
 from .metrics import cpu, decision_section, paired_metrics, perturb, spectrum, subset
 from .models import matrix, weight_module
+from .runtime import source_identity
 
 
 def probe_input(session, opt):
@@ -203,4 +204,5 @@ def inspect(session, request, *, cancel=None):
         "state": state,
         "data_hash": session.data.fingerprint(),
         "verification": session.verification,
+        "calculated_with": source_identity(),
     }

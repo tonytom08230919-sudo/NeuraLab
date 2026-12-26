@@ -291,6 +291,7 @@ class Laboratory:
                 elapsed=time.perf_counter() - started,
                 verification=s.verification,
                 data_hash=s.data.fingerprint(),
+                calculated_with=rt.source_identity(),
             )
             oid = store.save_observation(s.rid, s.step, kind, req, result)
             return {"id": oid, "result": result, "observations": store.observations(s.rid)}

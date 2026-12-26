@@ -5,6 +5,7 @@ import hashlib
 import os
 import platform
 import random
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -86,10 +87,53 @@ def core_digest():
     return h.hexdigest()
 
 
-def environment(device):
+def _read_revision(root):
+    """Best-effort Git provenance. Ignore parent repositories and unrelated working files."""
+    if not (root / ".git").exists():
+        return None
+
+    def git(*args):
+        result = subprocess.run(
+            ["git", "--no-optional-locks", "-C", str(root), *args],
+            env={k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")},
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=2,
+            check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        return result.stdout.strip()
+
+    try:
+        git("ls-files", "--error-unmatch", "--", "neuralab/engine/runtime.py")
+        commit = git("rev-parse", "--verify", "HEAD").decode("ascii")
+        if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
+            return None
+        dirty = git("status", "--porcelain=v1", "--untracked-files=normal", "--", "neuralab")
+        return {"commit": commit, "neuralab_dirty": bool(dirty)}
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return None
+
+
+@functools.lru_cache(maxsize=1)
+def _worker_revision():
+    # Snapshot once with the loaded code, never spawn Git for each slider event.
+    return _read_revision(Path(__file__).resolve().parents[2])
+
+
+def source_identity():
+    revision = _worker_revision()
     return {
         "neuralab": __version__,
         "calculation_sources_sha256": core_digest(),
+        "git": dict(revision) if revision else None,
+    }
+
+
+def environment(device):
+    return {
+        **source_identity(),
         "python": sys.version.split()[0],
         "pytorch": str(torch.__version__),
         "driver": _driver() if device.type == "cuda" else None,
