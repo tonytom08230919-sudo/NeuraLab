@@ -69,8 +69,10 @@ def apply_radius(x, data, unit, radius):
     """Return clipped inputs and realized lengths, which need not equal the nominal radius."""
     if radius < 0 or not math.isfinite(radius):
         raise ValueError("请检查扰动半径。")
-    noise = unit * radius
-    perturbed = x[:, None] + noise.reshape(unit.shape[:2] + x.shape[1:])
+    # Scale into a fresh buffer and reuse it for the sum. Neither the shared
+    # unit directions nor the clean input may be modified by a radius sweep.
+    perturbed = (unit * radius).reshape(unit.shape[:2] + x.shape[1:])
+    perturbed.add_(x[:, None])
     if "bounds" in data.meta:
         perturbed.clamp_(*data.meta["bounds"])
     radii = (perturbed - x[:, None]).flatten(2).norm(dim=2)

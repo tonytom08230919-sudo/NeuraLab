@@ -13,6 +13,19 @@ from neuralab.engine.interventions import fork_session
 from neuralab.engine.training import Session
 
 
+def test_input_and_unit_buffers_remain_immutable_under_clipping(session):
+    x = session.data.x[:6].clone()
+    unit = torch.nn.functional.normalize(torch.randn(6, 4, 2), dim=-1)
+    original, directions = x.clone(), unit.clone()
+    session.data.meta["bounds"] = (-1, 1)
+    for r in (0.0, 1.0, 0.1):
+        perturbed, lengths = response.apply_radius(x, session.data, unit, r)
+        direct = (original[:, None] + directions * r).clamp(-1, 1)
+        assert torch.equal(perturbed, direct)
+        assert torch.equal(lengths, (direct - x[:, None]).norm(dim=-1))
+        assert torch.equal(x, original) and torch.equal(unit, directions)
+
+
 def _compare(s, req, monkeypatch):
     state = s.state_hash()
     rng = torch.get_rng_state().clone()

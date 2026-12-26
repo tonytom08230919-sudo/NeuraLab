@@ -31,7 +31,8 @@ class _Events(NamedTuple):
     shift: np.ndarray
 
 
-_CACHE_BYTES = 64 * 1024 * 1024
+# Independent limits for optional input and weight caches per request.
+_CACHE_BYTES = 8 * 1024 * 1024
 
 
 def _graph_grid(session, grid, out, progress, cancel):
@@ -94,10 +95,12 @@ def _graph_grid(session, grid, out, progress, cancel):
                     if cache_inputs:
                         inputs[i] = xp
                 perturbed = net(xp.flatten(0, 1)).view(b, d, -1)
+                del xp  # release the large uncached input before scaling the next radius
                 finite &= torch.isfinite(perturbed).all()
                 noisy[i, j] = perturbed.argmax(-1)
                 shift[i, j] = (perturbed.softmax(-1) - probs[:, None]).norm(dim=-1).mean(1)
                 done += 1
+        del inputs, unit
         # Synchronize at batch boundaries, without retaining per-class logits.
         if not finite:
             raise ValueError("模型权重、分类分数或概率出现非有限值。")
