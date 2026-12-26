@@ -5,6 +5,7 @@ import csv
 import numpy as np
 import pytest
 
+from examples.replot import verify_crossings
 from neuralab.crossings import PAIR_GROUPS, pair_mask, paired_counts, selected_rates, with_crossings
 from neuralab.engine.export import export_values
 from neuralab.engine.inspection import inspect
@@ -98,6 +99,12 @@ def test_following_changed_event_is_explicit(session):
 
 def test_old_arrays_gain_reproducible_tables_without_retraining(legacy, tmp_path):
     export_values(tmp_path, legacy)
+    with np.load(tmp_path / "analysis.npz", allow_pickle=False) as arrays:
+        verify_crossings(arrays)
+        altered = dict(arrays)
+    altered["analysis.first_flip_index"][0, 0, 1] = 0
+    with pytest.raises(AssertionError):
+        verify_crossings(altered)
     new = restore_arrays(tmp_path)
     assert new["first_flip_index"][0, 0, 1] == 3
     assert new["actual_radii"][3, 0, 1] == 0.46

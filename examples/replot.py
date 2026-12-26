@@ -29,12 +29,35 @@ def checked_folder(folder):
     return root
 
 
+def verify_crossings(arrays):
+    """Independently recover every measured first change by prefix union and argmax."""
+    labels = arrays["analysis.clean_pred"]
+    changed = arrays["analysis.noisy_pred"] != labels[None, :, :, None]
+    seen = np.logical_or.accumulate(changed, axis=0)
+    first = changed.argmax(0).astype(np.int16)
+    first[~seen[-1]] = -1
+    np.testing.assert_array_equal(first, arrays["analysis.first_flip_index"], strict=True)
+    n = changed.shape[2] * changed.shape[3]
+    total = seen.sum((2, 3))
+    rates = total / n
+    for name, expected in {
+        "flip": changed.mean((2, 3)),
+        "ever_flip": rates,
+        "delta_ever_flip": rates - rates[:, -1:],
+        "first_flip": np.diff(total, axis=0, prepend=0) / n,
+        "returned": (seen & ~changed).mean((2, 3)),
+    }.items():
+        np.testing.assert_array_equal(arrays["analysis.summary." + name], expected, err_msg=name)
+
+
 def measurement(root, epsilon=None):
     """Recover means solely from the stored sample and direction axes."""
     meta = json.loads((root / "analysis.json").read_text("utf8"))
     with np.load(root / "analysis.npz", allow_pickle=False) as a:
         y = a["analysis.labels"]
         if meta["kind"] == "response":
+            if "first_flip_index" in meta:
+                verify_crossings(a)
             radii = meta["radii"]
             e = epsilon if epsilon is not None else meta["probe"]["epsilon"]
             i = next((i for i, v in enumerate(radii) if math.isclose(v, e, abs_tol=1e-10)), None)
