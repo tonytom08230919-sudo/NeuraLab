@@ -26,7 +26,15 @@ def subset(session, options):
     return params, rows
 
 
-def perturb(x, data, params, rows):
+def probe_batch_size(data, directions):
+    """Use identical forward shapes across standalone probes, grids and replay."""
+    d = int(directions)
+    if not 1 <= d <= 512:
+        raise ValueError("扰动方向数须为 1–512。")
+    return max(1, min(512, 4096 // d, 4_000_000 // (data.x[0].numel() * d)))
+
+
+def unit_directions(x, data, params, rows):
     """Key directions by frozen row and seed so previews and scans share exact draws.
 
     PCG64 is indexed by (row << 64) | seed. Increasing the direction count keeps
@@ -34,9 +42,8 @@ def perturb(x, data, params, rows):
     """
     n = len(x)
     d = int(params.get("directions", 8))
-    radius = float(params["epsilon"])
-    if not 1 <= d <= 512 or radius < 0 or not math.isfinite(radius):
-        raise ValueError("请检查扰动次数和半径。")
+    if not 1 <= d <= 512:
+        raise ValueError("扰动方向数须为 1–512。")
     dim = x[0].numel()
     if dim * d * n > 80_000_000 or len(rows) != n:
         raise ValueError("请减少扰动方向数或核对行号。")
@@ -55,12 +62,23 @@ def perturb(x, data, params, rows):
         q = torch.as_tensor(data.plane, device=x.device, dtype=x.dtype)
         tangent = (noise @ q) @ q.T
         noise = noise - tangent if space == "normal" else tangent
-    noise = F.normalize(noise, dim=-1) * radius
-    perturbed = x[:, None] + noise.reshape((n, d) + tuple(x.shape[1:]))
+    return F.normalize(noise, dim=-1)
+
+
+def apply_radius(x, data, unit, radius):
+    """Return clipped inputs and realized lengths, which need not equal the nominal radius."""
+    if radius < 0 or not math.isfinite(radius):
+        raise ValueError("请检查扰动半径。")
+    noise = unit * radius
+    perturbed = x[:, None] + noise.reshape(unit.shape[:2] + x.shape[1:])
     if "bounds" in data.meta:
         perturbed.clamp_(*data.meta["bounds"])
     radii = (perturbed - x[:, None]).flatten(2).norm(dim=2)
     return perturbed, radii
+
+
+def perturb(x, data, params, rows):
+    return apply_radius(x, data, unit_directions(x, data, params, rows), float(params["epsilon"]))
 
 
 def jacobian_norm(view, baseline, x):
@@ -96,7 +114,7 @@ def paired_metrics(session, view=None, options=None, *, detail=True, cancel=None
     params, rows = subset(session, options)
     data = session.data
     d = int(params["directions"])
-    batch = max(1, min(512, 4096 // max(1, d), 4_000_000 // (data.x[0].numel() * max(1, d))))
+    batch = probe_batch_size(data, d)
     base = Prepared(session.net, [], [])
     views = [base]
     if view is not None and (view.net is not session.net or view.dynamic):

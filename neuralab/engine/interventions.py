@@ -30,12 +30,17 @@ def indices(op, width=None):
     return values
 
 
+def reconstruct_svd(decomposition, k):
+    u, s, vh = decomposition
+    return (u[:, :k] * s[:k]) @ vh[:k, :]
+
+
 def truncate(w, k):
     if not 0 <= k <= min(w.shape):
         raise ValueError(f"秩须在 0 到 {min(w.shape)} 之间。")
-    u, s, vh = stable_svd(w)
-    result = (u[:, :k] * s[:k]) @ vh[:k, :]
-    return (w.clone() if k == len(s) else result.to(w)), s
+    decomposition = stable_svd(w)
+    s = decomposition[1]
+    return (w.clone() if k == len(s) else reconstruct_svd(decomposition, k).to(w)), s
 
 
 def first_linear(net, key):
