@@ -1,51 +1,63 @@
 # NeuraLab · 本机神经网络实验室
 
-用于逐层观察、干预和复验小型分类网络的 Windows 桌面应用。PySide6 负责交互和绘图，独立的 PyTorch 进程负责实际计算。实验记录、训练状态、数据切分和数值结果落在本机。应用无须浏览器、账户或监听端口。
+[![Windows CPU tests](https://github.com/tonytom08230919-sudo/NeuraLab/actions/workflows/ci.yml/badge.svg)](https://github.com/tonytom08230919-sudo/NeuraLab/actions/workflows/ci.yml)
+[工作台指南](docs/工作台指南.md) · [架构与扩展](docs/架构与扩展.md) · [性能与复验](docs/性能与复验.md) · [版本记录](CHANGELOG.md)
 
-在 Windows 上准备 Python 3.11 或更高版本，进入项目目录执行 `.\setup.ps1 -Isolated`。完成后双击 [Start-NeuraLab.cmd](Start-NeuraLab.cmd)。首次启动时自动在本地生成双月数据并训练基准模型。按 F1 打开使用说明。以下示例在生成对应实验后可复查。
+**把隐藏层的权重矩阵从 64 个奇异分量压到 3 个，验证准确率没变。模型对输入扰动的反应也一样吗？**
 
-![工作台中同一快照的干预对照](docs/figures/workbench.png)
+NeuraLab 是一个在 Windows 本机运行的神经网络研究工作台。用滑块改变模型，在同一批样本、同一组方向上比较预测，再选中一次翻转，追到具体神经元、权重和梯度。PySide6 负责桌面交互与绘图，独立的 PyTorch 进程运行实验。支持 CPU 和 CUDA，无需登录或启动 Web 服务。
 
-## 先做一个可以核对结果的实验
+![NeuraLab 工作台中的决策边界、训练时间线与奇异值谱](docs/figures/workbench.png)
 
-1. 选「双月 · 降秩与改判」第 260 步，保持验证集，选择 `L3` 的 64 × 64 权重。按 Ctrl+R 清空临时干预。
-2. 在「降秩」中将 k 调到 3。等底部显示 240 个样本的完整评估。这个快照的准确率保持 100%，每个样本取 8 个半径为 0.12 的随机方向时，预测翻转事件由 15 次变为 20 次。
-3. 将 k 调到 2。31 个验证样本在未加噪声时就改变了预测。切换到改判样本，用「追踪样本」查看分数差、逐层激活和梯度。按 Ctrl+S 保存这次对照，Ctrl+K 查逐样本数组。想进一步看半径的影响，打开[实验档案](docs/figures/archive.png)中的[秩 × 扰动半径](docs/figures/response.png)，选择 k = 3、ε = 0.12，点「追踪配对事件」。
-4. 打开「实验档案 → 批量实验 → 降秩与恢复 · 五次独立训练」，比较原模型、截断后自由训练和双因子训练。这里的基准训练预算是 150 步，三组再更新 40 步，与第 260 步的单次探索分开记录。
-5. 切到[双月 · 32 组新数据复验](docs/figures/replication.png)，选择「续训结束」「翻转率」，勾选「95% 区间」。这里每次重复同时换数据与初始化。原始记录可按种子查到样本和预测，对应[预先确定的方案](docs/replication_protocol.json)与[独立复算结果](docs/replication.json)。
+## 在本机启动
 
-接下来可切到「已知平面 · 2D → 64D」的 `L2`。从相同原权重出发，分别试秩 2 截断与「按已知数据平面投影」。两次处理后验证准确率相同，分类分数和对垂直扰动的响应有差别。每次切换处理方式先按 Ctrl+R，避免串联操作。实测数值和方法限制见[验收记录](docs/验收记录.md)。
-
-## 研究入口
-
-| 入口 | 能做的工作 |
-| --- | --- |
-| [工作台](docs/figures/workbench.png) | 可视化搭建和训练，点选或拖动样本，降秩、编辑权重、加噪、模拟量化，预览与建分支 |
-| [网络解剖](docs/figures/tensors.png) | 查看张量、激活和梯度，逐条核对[输入连接的贡献](docs/figures/pathways.png)，回填激活，屏蔽或结构删除，扫描[单元交互](docs/figures/interactions.png) |
-| [几何分析](docs/figures/representation.png) | 表示与轨迹 PCA、模型插值、[损失景观](docs/figures/landscape.png)、秩扫描、局部 GGN 有效维度 |
-| [实验档案](docs/figures/study.png) | 保存猜想，重开观测，重放训练历史，管理分支，批量验证、失败重试、随机子空间训练和导出 |
-
-- [工作台指南](docs/工作台指南.md)涵盖交互、数学定义和控制变量。
-- [架构与扩展](docs/架构与扩展.md)涵盖数据契约、自定义 PyTorch 适配、运行环境和备份。
-- [验收记录](docs/验收记录.md)连同[数值核验](docs/verification.json)和[窗口测时](docs/figures/timing.json)区分实测、理论对照与适用范围。
-- [原条件复验](docs/reproduction.json)核对 192 条训练轨迹。[长历史](docs/long_replay.json)演示恢复第 3,742 步。[单个研究迁移](docs/portability.json)及[完整库还原](docs/library_check.json)分别验证两种保存粒度。
-
-## 本地启动与维护
-
-在本目录的 PowerShell 中执行以下命令，可以绕开窗口启动器查看控制台消息。下面三条命令分别用于启动、自检、使用独立实验库。
+准备 Python 3.11 或更高版本，在 PowerShell 中执行以下命令。
 
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 -m neuralab
-.\setup.ps1 -TestOnly
-.\.venv\Scripts\python.exe -X utf8 -m neuralab --home D:\NeuraLab-study2
+git clone https://github.com/tonytom08230919-sudo/NeuraLab.git
+Set-Location NeuraLab
+.\setup.ps1 -Isolated
+.\Start-NeuraLab.cmd
 ```
 
-- 默认库位于 `labdata`。同一目录仅打开一个桌面实例。使用右上设置的「备份当前实验库」，或先退出工作台再复制整个目录。请另存自定义 Python 文件和依赖。
-- 本机首版基线在 `backups/NeuraLab-1.0.0-library.zip`。要在副本上复核，请用「还原实验库到新目录」，再选「打开其他实验库」。源码归档在 `reports/NeuraLab-1.0.0-source.zip`，其中包含代码、测试、导入样例和文档，实验库和虚拟环境单独保管。
-- 首版工作站依赖见 [requirements-local.txt](requirements-local.txt)。迁移时在新目录运行 `.\setup.ps1 -Isolated -Dev` 重建环境，避免直接复制虚拟环境。安装依赖和首次获取 MNIST 可能需要联网，已准备的数据和内置模型均可离线使用。
-- 新库可用 `.\.venv\Scripts\python.exe -X utf8 -m neuralab.demo --mnist --studies` 生成示例。该命令使用环境变量 `NEURALAB_HOME` 或默认目录，运行前关闭对应工作台。省略 `--mnist` 与 `--studies` 只生成合成数据示例。
-- 仅读取并运行自己信任的模型与数据文件。本地 `.py` 适配器拥有当前用户的 Python 执行权限。导出可能包含原始样本、文件路径和标签，分享前请检查内容。
+首次启动会生成双月数据并训练一个小型分类器。以后双击 `Start-NeuraLab.cmd`，按 **F1** 打开离线指南。安装脚本在仓库内创建 `.venv`。如果系统找不到合适的解释器，可在首次安装时用 `-Python` 指定 `python.exe` 的完整路径。
 
-## 当前范围
+- **CPU**　若只需要 CPU，可在首次安装时执行 `.\setup.ps1 -Isolated -TorchIndexUrl https://download.pytorch.org/whl/cpu`。
+- **CUDA**　首次安装时可用 `-TorchIndexUrl` 指定与硬件和驱动匹配的 PyTorch 软件源。执行 `.\setup.ps1 -TestOnly` 检查自检报告的 `device`、`gpu` 和 `cuda`。工作站的[实测依赖](requirements-local.txt)仅供复验时对照。
+- **实验库**　源码运行默认使用 `labdata`，也可通过 `--home` 指定独立目录。请先备份实验库，再切换代码或依赖版本。Git 仅保存项目代码、文档、合成测试样本和筛选过的测量报告。
 
-首版聚焦可放进本机内存的分类数据与小型前馈网络，提供表格、图像、残差、参数共享和可信 Python 模型接口。整数位宽用于模拟量化误差，双因子分支实际改变参数存储。Transformer 的词元、注意力头和自回归生成分析留作后续扩展。项目仅针对桌面操作设计。
+## 复做一次实验
+
+关闭示例库对应的窗口，运行以下两条命令。它们在独立目录生成可重开的双月和 64 维嵌入实验，完成后打开该库。安装好依赖后，这两个示例可离线运行。
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m neuralab.demo --home .\scratch\tutorial
+.\.venv\Scripts\python.exe -X utf8 -m neuralab --home .\scratch\tutorial
+```
+
+1. 打开「双月 · 降秩与改判」第 260 步，选择验证集和 `L3`。按 **Ctrl+R** 清空临时干预，在「降秩」把 k 调至 3，等底栏显示 240 个样本的完整评估。
+2. 在「实验档案」中打开[秩 × 扰动半径](docs/figures/response.png)，点选 k = 3、ε = 0.12。参考实验中，两侧干净准确率均为 100%。每个样本取 8 个方向，翻转从 15 次增至 20 次，其中新增 6 次、消失 1 次。点「追踪配对事件」检查分数和激活。
+3. 改选 k = 2、ε = 0.4，打开「方向轨迹」，筛选「所选模型曾翻转后恢复」。参考实验有 3 条匹配轨迹，来自 2 个样本。勾选「仅起始预测相同」后剩余 0 条。可以选择任一实测半径回到工作台，核对实际扰动长度和预测。
+4. 按 **Ctrl+S** 保存观测，按 **Ctrl+K** 查看原始数组。若要继续训练，选择「创建分支」，分别比较自由训练和双因子训练。原快照可随时重开。
+
+![同一样本在不同半径下的配对预测，累计翻转率与当前翻转率出现分离](docs/figures/directions.png)
+
+这些数字来自特定快照与验证集。相同样本上的方向共享输入，不能当作独立训练重复。扫描只检查给定的半径和方向，无法证明整个邻域稳定。
+
+## 研究工具
+
+| 入口 | 适合研究的问题 |
+| --- | --- |
+| [可视化建模](docs/figures/builder.png) | 构造前馈、卷积、残差与共享参数网络，加载权重或受信任的自定义 PyTorch 模型 |
+| [网络解剖](docs/figures/tensors.png) | 逐层观察激活、反向梯度、[连接贡献](docs/figures/pathways.png)和[单元交互](docs/figures/interactions.png)，尝试屏蔽、回填或结构删除 |
+| [模型压缩](docs/figures/ranks.png) | 区分谱能量、参数估算、实际双因子存储和批推理耗时，比较权重噪声、位宽模拟和降秩 |
+| [几何分析](docs/figures/representation.png) | 研究隐藏表示、[局部邻居](docs/figures/neighbors.png)、参数轨迹、插值、[损失景观](docs/figures/landscape.png)及 GGN 有效维度 |
+| [实验档案](docs/figures/study.png) | 控制种子和训练预算，恢复任意已记录步，按原条件重训、检查配对差异和导出分析包 |
+
+内置二维合成数据和已知平面的高维嵌入，支持 MNIST、CSV、NumPy 与图像目录。`neuralab.demo` 可选 `--studies` 生成批量实验，`--mnist --download` 会联网获取 MNIST。真实数据、训练状态和模型文件由使用者保管。自定义 Python 文件以本机用户权限运行，请确认来源。导出可能含样本、路径和标签，分享前请检查。
+
+## 性能和复现
+
+在一台 RTX 5090 上，1.1 版的双月 72 格扫描中位耗时从 **418.46 ms 降至 27.20 ms**。四组对照均逐字节核对了原有的 15 组数组。详见[测量方法、峰值显存和限制](docs/性能与复验.md)、[首版验收记录](docs/验收记录.md)及[贡献与版本管理](CONTRIBUTING.md)。
+
+当前版本侧重能装入本机内存的分类任务。Transformer 的词元、注意力头和自回归生成分析仍在后续规划中。

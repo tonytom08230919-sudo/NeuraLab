@@ -1,0 +1,362 @@
+{
+  "cases": {
+    "cnn": {
+      "arrays": {
+        "actual_radii": "281940ad771d35e6a57a723654c9d187db344f2e523a5bc4289fcbcd1f405233",
+        "clean_acc": "8af51ff3731baa24bf3501552ae28ec7b52eb89b51d9dcc78c8e3a86450eac54",
+        "clean_pred": "b85f76a1f84fa386065523a1af2e1e66f184e2c688301029ecfe78684447d0a1",
+        "ids": "ddfa55ee47368ecff257f62d4d71e4bc14112820fca87ea8d8be8f806c06120e",
+        "labels": "018b3d154a2f9389509504df1699e275aace37edb27055f7d999f4be23657b3e",
+        "noisy_pred": "661efcdebfe85d4d3a889fd274dd0a25bbf135f84433b80171b9492022c7b844",
+        "prob_change": "2a0c67adfe87312f4512ac67d0da4ac7fffcec5d682b73e96facefc4882444c3",
+        "rows": "d6c709a57228680f7613bb032f378a0bd333d3ee78cfa09002b0cc06cf2a009e",
+        "summary.delta_acc": "434c569f8003fa4da6d4dea436f6f8dde855681601b9b87c05f310ef02162161",
+        "summary.delta_flip": "d56217b44a5f7d32f8b582238ab3b652d01ed54ab3becd305d22a3d28de91dea",
+        "summary.flip": "f362983ef0844b49c9158ffae6f1828855d7cbc2fc4f165551c063a7eafed208",
+        "summary.gained": "d7a958abd129d8235ec631d122301c95ff1dbcfe959d786b232474871d1b50d2",
+        "summary.lost": "019fda3ec78c3cae43f66d393646e6dcfdceb058baba684b3a3e84f2e4168927",
+        "summary.noisy_acc": "e69ea222683e1d2137146a7cb1dce63e60cd2fa5ee29f82fdb6694564f1f43f3",
+        "summary.prob_change": "506949a8126eb6d8c39c7a9811d00334cbbbd166dcb8ea9f3dbbf76b67436c3f"
+      },
+      "environment": {
+        "calculation_sources_sha256": "a6fa76788c76b520d905aff3112b2e64c317d945028fa69dd1e845cf6cf6d675",
+        "cpu_threads": 4,
+        "cublas_workspace": ":4096:8",
+        "cuda": "13.4",
+        "cudnn": 92600,
+        "cudnn_tf32": true,
+        "deterministic": true,
+        "device": "cuda",
+        "driver": "617.14",
+        "git": {
+          "commit": "949424df8f0ddbc0032040f3595412c2c6212c9d",
+          "neuralab_dirty": false
+        },
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "gpu_memory": 34162016256,
+        "neuralab": "1.1.0",
+        "numpy": "2.4.6",
+        "precision": "highest",
+        "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "python": "3.11.18",
+        "pytorch": "2.15.0+cu134",
+        "system": "Windows-10-10.0.26300-SP0"
+      },
+      "median_ms": 17.530400000396185,
+      "p90_ms": 17.69333999545779,
+      "peak_allocated_bytes": 126362112,
+      "samples_ms": [
+        17.530400000396185,
+        17.493300001660828,
+        17.598499995074235,
+        17.835599996033125,
+        17.554699996253476,
+        17.353799994452856,
+        17.342599996482022
+      ],
+      "shape": [
+        4,
+        4,
+        128,
+        8
+      ],
+      "spec": {
+        "data": "297d67e461584426919ace721bc37fd83f96534ffca5f652e7242573e0a99c3a",
+        "request": {
+          "layer": "L3",
+          "probe": {
+            "directions": 8,
+            "max_samples": 128,
+            "seed": 823,
+            "space": "all",
+            "split": "val"
+          },
+          "radii": [
+            0,
+            0.5,
+            1.25,
+            2.5
+          ],
+          "ranks": [
+            4,
+            8,
+            16
+          ]
+        },
+        "state": "edc193b65d9014565270aa68a51658f98732c861eef605654ee0e1848e1b53e7"
+      }
+    },
+    "digits_mlp": {
+      "arrays": {
+        "actual_radii": "95a0e7db8983e292aca87fef8c91f150ecc6d29968581ae0376c90f51e517edd",
+        "clean_acc": "72de703ee43b95274400298f7043b1c09b61341b301c3c49ed702d9e58bd583c",
+        "clean_pred": "35525b1eee698148baacccc14aaf69a75a8c9f1e9b2671b78581aed9fdfb7581",
+        "ids": "a7a1b76743b8602574ec9e1ac4ebd98fdbf725769049934eb3260a9f9582d240",
+        "labels": "0e032ac3044b7e8d66fd0af0c09101d7f9c5cdae8246204c4a5ba566413819a6",
+        "noisy_pred": "09fb16bd8877980d1bf9c5f63f8b88dd79953622c4befd2104a0275328062eb2",
+        "prob_change": "e0e721c0f2cd184e388e976748fbcade6f8c7e6214092bdddfa2f287a56e7d7a",
+        "rows": "3fd9109eb0f90dae6336f0714b07ab6666be3576c6b1a58bae983717bf2dd792",
+        "summary.delta_acc": "291011c29055374edee9fd4c6a03546eba387cae1600799e0a5d5317f75852aa",
+        "summary.delta_flip": "e5f34033216bb984c853a42a01331c15b91cf8ebaa5304a3a6577ca36284e6dd",
+        "summary.flip": "59dda006defdede0ddd4719959d217c68e302db60d59834950665e29a11ccc4f",
+        "summary.gained": "347f297d1ab341a3d4a3cfbef20279d7ace0d7b6cdf7744782ccbd9af8f01d6e",
+        "summary.lost": "e0988ca1a2d405d12215e93dd5dc257390781870a1e6cbf510228d33060cf355",
+        "summary.noisy_acc": "08a9d59b703d7c11f84951264617117c0834aa0911b3f8943d939a81acf675cc",
+        "summary.prob_change": "c176db362a60fb8863ea154d463ae552ef2963c503b73edb0356ee5f510ea5a0"
+      },
+      "environment": {
+        "calculation_sources_sha256": "a6fa76788c76b520d905aff3112b2e64c317d945028fa69dd1e845cf6cf6d675",
+        "cpu_threads": 4,
+        "cublas_workspace": ":4096:8",
+        "cuda": "13.4",
+        "cudnn": 92600,
+        "cudnn_tf32": true,
+        "deterministic": true,
+        "device": "cuda",
+        "driver": "617.14",
+        "git": {
+          "commit": "949424df8f0ddbc0032040f3595412c2c6212c9d",
+          "neuralab_dirty": false
+        },
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "gpu_memory": 34162016256,
+        "neuralab": "1.1.0",
+        "numpy": "2.4.6",
+        "precision": "highest",
+        "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "python": "3.11.18",
+        "pytorch": "2.15.0+cu134",
+        "system": "Windows-10-10.0.26300-SP0"
+      },
+      "median_ms": 35.023399999772664,
+      "p90_ms": 36.2226199998986,
+      "peak_allocated_bytes": 43000320,
+      "samples_ms": [
+        35.46929999720305,
+        34.766100005072076,
+        34.85180000279797,
+        34.87840000161668,
+        35.342200004379265,
+        35.023399999772664,
+        37.352600003941916
+      ],
+      "shape": [
+        4,
+        4,
+        512,
+        8
+      ],
+      "spec": {
+        "data": "297d67e461584426919ace721bc37fd83f96534ffca5f652e7242573e0a99c3a",
+        "request": {
+          "layer": "L2",
+          "probe": {
+            "directions": 8,
+            "max_samples": 512,
+            "seed": 823,
+            "space": "all",
+            "split": "val"
+          },
+          "radii": [
+            0,
+            0.5,
+            1.25,
+            2.5
+          ],
+          "ranks": [
+            8,
+            16,
+            32
+          ]
+        },
+        "state": "ab7a895ec8a0bfb3fb61059fc94287219f67b6d6d0a783ee8187978aa9af5602"
+      }
+    },
+    "moons": {
+      "arrays": {
+        "actual_radii": "c626e3d29c743d2662d5347c29ff0f58b137e84a06143beb687207ecf97212e9",
+        "clean_acc": "e25eacb747e011f2380062fd831ec78d395a809c5db67f833c5b615a9e9b0eb1",
+        "clean_pred": "03a14a1af9b3780ff989500114e2816edde1d8e140ca53322af148c31b012389",
+        "ids": "dadebcfe040fbecd5ce908f908459184ddbb2a7a2dfb66c3c6dd194cefac70b7",
+        "labels": "83764065a45d1dfa74d2569e5c36cd0e1188075d9e327903e5ffe9e3f3f10bec",
+        "noisy_pred": "b7eb36d9d4ce018099b5dbc7eaca14ce6d4a5c3e7f72e60c7e80f4757d5bda0c",
+        "prob_change": "750cc5985f1007581f2102b0c519aa7f9d442f6bfc6c2d2cdb86b0b782f756e7",
+        "rows": "dadebcfe040fbecd5ce908f908459184ddbb2a7a2dfb66c3c6dd194cefac70b7",
+        "summary.delta_acc": "21ff3205cb1cdee2a8c70d70e35fc3841968393f81e67d387fa638b135d2d097",
+        "summary.delta_flip": "fdaed7921238d581c4c6e584d110635967449bc2666a0d1654859cbd4c84d0d6",
+        "summary.flip": "d04d3a8eb7b5996c4dba61b8dfd4bb3f3b9f43f62d73537416d740410f00b663",
+        "summary.gained": "7049d45a8aa7167642583bdf2b4fea49e0e2fb22ae923fed1b8b0fd153f8b468",
+        "summary.lost": "b06a82dca832af0cfd9949ff6341cbd26e5dad42d6934e5727b92b593fff9102",
+        "summary.noisy_acc": "333558016fcc1d059b5fb06e63d52c0dd3467d37e865a2e7069c8bf45e25a55b",
+        "summary.prob_change": "574dd3ca07a4e3f5454007a7da5fd51550601abcccc7c49c1b6d63913964d88f"
+      },
+      "environment": {
+        "calculation_sources_sha256": "a6fa76788c76b520d905aff3112b2e64c317d945028fa69dd1e845cf6cf6d675",
+        "cpu_threads": 4,
+        "cublas_workspace": ":4096:8",
+        "cuda": "13.4",
+        "cudnn": 92600,
+        "cudnn_tf32": true,
+        "deterministic": true,
+        "device": "cuda",
+        "driver": "617.14",
+        "git": {
+          "commit": "949424df8f0ddbc0032040f3595412c2c6212c9d",
+          "neuralab_dirty": false
+        },
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "gpu_memory": 34162016256,
+        "neuralab": "1.1.0",
+        "numpy": "2.4.6",
+        "precision": "highest",
+        "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "python": "3.11.18",
+        "pytorch": "2.15.0+cu134",
+        "system": "Windows-10-10.0.26300-SP0"
+      },
+      "median_ms": 27.198499999940395,
+      "p90_ms": 27.519940002821386,
+      "peak_allocated_bytes": 2720768,
+      "samples_ms": [
+        27.473900001496077,
+        27.198499999940395,
+        26.838199999474455,
+        27.12459999747807,
+        27.346700000634883,
+        27.58900000480935,
+        27.143399995111395
+      ],
+      "shape": [
+        8,
+        9,
+        240,
+        8
+      ],
+      "spec": {
+        "data": "89a8d067b8db8271e1ca485122ef4212b446e26a81752d1875048b8dec3d3446",
+        "request": {
+          "layer": "L3",
+          "probe": {
+            "directions": 8,
+            "max_samples": 240,
+            "seed": 823,
+            "space": "all",
+            "split": "val"
+          },
+          "radii": [
+            0,
+            0.025,
+            0.05,
+            0.08,
+            0.12,
+            0.16,
+            0.25,
+            0.4
+          ],
+          "ranks": [
+            1,
+            2,
+            3,
+            4,
+            6,
+            8,
+            16,
+            32
+          ]
+        },
+        "state": "53f5293ed8759fb20c0ac4c8f35dafae28a4d24dc91a83cb21794151cacb2c9b"
+      }
+    },
+    "plane": {
+      "arrays": {
+        "actual_radii": "90d60feee4399839f329afd235a1af61a44b6bf31a0c85fd49a7e4d477a99533",
+        "clean_acc": "889f2c7784a8fa74bfb98ff403f3153e5d4a239c3b72ba0f497a28a6f5d50fda",
+        "clean_pred": "ea317ed0768295acbe6cb3c54c3093f6936707d23e8c5e4116a51a72be6c9225",
+        "ids": "dadebcfe040fbecd5ce908f908459184ddbb2a7a2dfb66c3c6dd194cefac70b7",
+        "labels": "83764065a45d1dfa74d2569e5c36cd0e1188075d9e327903e5ffe9e3f3f10bec",
+        "noisy_pred": "0cd0652e6182e0a81a606b4cebd49b2945175e8bd0a2a1612fb5cc5089ac58c5",
+        "prob_change": "8b606e595a29f02605d9dc2954fccdd4e9c21c71a279b6339f10a786cab5da9e",
+        "rows": "dadebcfe040fbecd5ce908f908459184ddbb2a7a2dfb66c3c6dd194cefac70b7",
+        "summary.delta_acc": "db85885ee55c24a2721d41b89166d66bebeb94f62c6df0328cdbb763f30376cc",
+        "summary.delta_flip": "132733d57f8308e2ed7cbd93d7d51a4cffc174833b0f9503f1f6ec10fcde5725",
+        "summary.flip": "ed0cfe3cad226dbe3cfd5e4ee91754410fbb7ace16fcd29899f2db4b3131dc0f",
+        "summary.gained": "0c7a5378b4d97bc025580aa6e860ac795196b5c30cd04ac477c50708dc9e52e1",
+        "summary.lost": "deb8fd80aaa44de76215bf6b522ece4d701fa020c5363b9a12460b45d9109d26",
+        "summary.noisy_acc": "fdd8018ace5f58cb0b587d12b2c2ff24afa30f40cb67932acd2d91ad72c72b4e",
+        "summary.prob_change": "d03460a20d7e76b7b66103849a0dc9e6766cd206d942c8b6681d871248868bfb"
+      },
+      "environment": {
+        "calculation_sources_sha256": "a6fa76788c76b520d905aff3112b2e64c317d945028fa69dd1e845cf6cf6d675",
+        "cpu_threads": 4,
+        "cublas_workspace": ":4096:8",
+        "cuda": "13.4",
+        "cudnn": 92600,
+        "cudnn_tf32": true,
+        "deterministic": true,
+        "device": "cuda",
+        "driver": "617.14",
+        "git": {
+          "commit": "949424df8f0ddbc0032040f3595412c2c6212c9d",
+          "neuralab_dirty": false
+        },
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "gpu_memory": 34162016256,
+        "neuralab": "1.1.0",
+        "numpy": "2.4.6",
+        "precision": "highest",
+        "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "python": "3.11.18",
+        "pytorch": "2.15.0+cu134",
+        "system": "Windows-10-10.0.26300-SP0"
+      },
+      "median_ms": 14.07669999753125,
+      "p90_ms": 14.2710000029183,
+      "peak_allocated_bytes": 35754496,
+      "samples_ms": [
+        14.353200000186916,
+        13.966300000902265,
+        14.07669999753125,
+        14.216200004739221,
+        13.999400005559437,
+        13.967499995487742,
+        14.192099995852914
+      ],
+      "shape": [
+        5,
+        5,
+        240,
+        16
+      ],
+      "spec": {
+        "data": "f732a99bfd1e98c1667b8e41e76aa56192423ce5dbe1b931e817c80ec3527ec7",
+        "request": {
+          "layer": "L2",
+          "probe": {
+            "directions": 16,
+            "max_samples": 240,
+            "seed": 823,
+            "space": "normal",
+            "split": "val"
+          },
+          "radii": [
+            0,
+            0.15,
+            0.3,
+            0.6,
+            0.9
+          ],
+          "ranks": [
+            1,
+            2,
+            4,
+            8
+          ]
+        },
+        "state": "d805372fc4c3f5a181ba81c6ff400695dd53e6c1e65b332836a9f28121873d41"
+      }
+    }
+  },
+  "iterations": 7,
+  "reference_matches": true,
+  "warmup": 2
+}

@@ -1,0 +1,393 @@
+{
+  "calculation_sources_sha256": "a6fa76788c76b520d905aff3112b2e64c317d945028fa69dd1e845cf6cf6d675",
+  "fresh_transfer": {
+    "checksums": {
+      "response": {
+        "bad": [],
+        "files": 12
+      }
+    },
+    "continued_to": 263,
+    "identical": {
+      "actual_radii": {
+        "dtype": "float32",
+        "shape": [
+          8,
+          240,
+          8
+        ]
+      },
+      "clean_acc": {
+        "dtype": "float64",
+        "shape": [
+          9
+        ]
+      },
+      "clean_pred": {
+        "dtype": "int16",
+        "shape": [
+          9,
+          240
+        ]
+      },
+      "first_flip_index": {
+        "dtype": "int16",
+        "shape": [
+          9,
+          240,
+          8
+        ]
+      },
+      "ids": {
+        "dtype": "int64",
+        "shape": [
+          240
+        ]
+      },
+      "labels": {
+        "dtype": "int64",
+        "shape": [
+          240
+        ]
+      },
+      "noisy_pred": {
+        "dtype": "int16",
+        "shape": [
+          8,
+          9,
+          240,
+          8
+        ]
+      },
+      "prob_change": {
+        "dtype": "float32",
+        "shape": [
+          8,
+          9,
+          240
+        ]
+      },
+      "rows": {
+        "dtype": "int64",
+        "shape": [
+          240
+        ]
+      },
+      "summary.delta_acc": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.delta_ever_flip": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.delta_flip": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.ever_flip": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.first_flip": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.flip": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.gained": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.lost": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.noisy_acc": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.prob_change": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.returned": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      }
+    },
+    "predictions": 138240,
+    "replay": {
+      "actual": "cd34a9fdeb8ccf93be62da8d4cc40c85bf997c9dc9c7e71eb9eae3269a701f7f",
+      "checked": 213,
+      "errors": [],
+      "from": 0,
+      "kind": "replayed",
+      "max_loss_error": 0.0,
+      "mismatch": null,
+      "reference": "cd34a9fdeb8ccf93be62da8d4cc40c85bf997c9dc9c7e71eb9eae3269a701f7f",
+      "steps": 213
+    },
+    "status": "ok",
+    "step": 260,
+    "target_step": 213
+  },
+  "frozen_demo_library": {
+    "counts": {
+      "observations": 16,
+      "runs": 504,
+      "snapshots": 1879,
+      "steps": 32544,
+      "studies": 7
+    },
+    "datasets": 35,
+    "files": 2942,
+    "measurements": 580,
+    "restored": true,
+    "verified_runs": [
+      "cnn",
+      "digits_mlp",
+      "moons",
+      "plane"
+    ]
+  },
+  "long_history": {
+    "checkpoints": 41,
+    "logits_max_abs": 0.0,
+    "original_preserved": true,
+    "replay": {
+      "actual": "1ca21e20d0a7c0fd8a48ccd4c0a20b11ff2265c8dd8e66182a07cdbf03e50cfd",
+      "checked": 42,
+      "errors": [],
+      "from": 3700,
+      "kind": "replayed",
+      "max_loss_error": 0.0,
+      "mismatch": null,
+      "reference": "1ca21e20d0a7c0fd8a48ccd4c0a20b11ff2265c8dd8e66182a07cdbf03e50cfd",
+      "steps": 42
+    },
+    "status": "ok",
+    "target_loss": 0.007648283615708351,
+    "target_state": "1ca21e20d0a7c0fd8a48ccd4c0a20b11ff2265c8dd8e66182a07cdbf03e50cfd"
+  },
+  "reproduction": {
+    "comparison": {
+      "checked_arrays": 6528,
+      "checked_states": 11392,
+      "different": 0,
+      "different_arrays": 0,
+      "match": 192,
+      "prediction_disagreements": 0,
+      "reported": 192,
+      "tasks": 192,
+      "unavailable": 0
+    },
+    "run_environment": {
+      "calculation_sources_sha256": "a6fa76788c76b520d905aff3112b2e64c317d945028fa69dd1e845cf6cf6d675",
+      "cpu_threads": 4,
+      "cublas_workspace": ":4096:8",
+      "cuda": "13.4",
+      "cudnn": 92600,
+      "cudnn_tf32": false,
+      "deterministic": true,
+      "device": "cuda",
+      "driver": "617.14",
+      "git": {
+        "commit": "1d2c763a39270bcea97a8bb13c6f9f5be4986df2",
+        "neuralab_dirty": false
+      },
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "gpu_memory": 34162016256,
+      "neuralab": "1.1.0",
+      "numpy": "2.4.6",
+      "precision": "highest",
+      "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+      "python": "3.11.18",
+      "pytorch": "2.15.0+cu134",
+      "system": "Windows-10-10.0.26300-SP0"
+    },
+    "status": "done"
+  },
+  "transfer": {
+    "checksums": {
+      "conv_ranks": {
+        "bad": [],
+        "files": 131
+      },
+      "rank": {
+        "bad": [],
+        "files": 11
+      },
+      "ranks": {
+        "bad": [],
+        "files": 355
+      },
+      "replication": {
+        "bad": [],
+        "files": 1350
+      },
+      "response": {
+        "bad": [],
+        "files": 11
+      }
+    },
+    "continued_to": 263,
+    "identical": {
+      "actual_radii": {
+        "dtype": "float32",
+        "shape": [
+          8,
+          240,
+          8
+        ]
+      },
+      "clean_acc": {
+        "dtype": "float64",
+        "shape": [
+          9
+        ]
+      },
+      "clean_pred": {
+        "dtype": "int16",
+        "shape": [
+          9,
+          240
+        ]
+      },
+      "ids": {
+        "dtype": "int64",
+        "shape": [
+          240
+        ]
+      },
+      "labels": {
+        "dtype": "int64",
+        "shape": [
+          240
+        ]
+      },
+      "noisy_pred": {
+        "dtype": "int16",
+        "shape": [
+          8,
+          9,
+          240,
+          8
+        ]
+      },
+      "prob_change": {
+        "dtype": "float32",
+        "shape": [
+          8,
+          9,
+          240
+        ]
+      },
+      "rows": {
+        "dtype": "int64",
+        "shape": [
+          240
+        ]
+      },
+      "summary.delta_acc": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.delta_flip": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.flip": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.gained": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.lost": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.noisy_acc": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      },
+      "summary.prob_change": {
+        "dtype": "float64",
+        "shape": [
+          8,
+          9
+        ]
+      }
+    },
+    "predictions": 138240,
+    "replay": {
+      "actual": "cd34a9fdeb8ccf93be62da8d4cc40c85bf997c9dc9c7e71eb9eae3269a701f7f",
+      "checked": 213,
+      "errors": [],
+      "from": 0,
+      "kind": "replayed",
+      "max_loss_error": 0.0,
+      "mismatch": null,
+      "reference": "cd34a9fdeb8ccf93be62da8d4cc40c85bf997c9dc9c7e71eb9eae3269a701f7f",
+      "steps": 213
+    },
+    "status": "ok",
+    "step": 260,
+    "target_step": 213
+  }
+}
