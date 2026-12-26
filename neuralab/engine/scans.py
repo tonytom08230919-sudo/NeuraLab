@@ -202,7 +202,9 @@ def rank_scan(session, request, progress=None, cancel=None):
     rows = []
     for i, k in enumerate(ranks):
         _tick(progress, cancel, i, len(ranks))
-        v = prepare(session.net, [{"kind": "rank", "layer": layer, "rank": k}], session.data)
+        baseline = k == min(w.shape)
+        edits = [] if baseline else [{"kind": "rank", "layer": layer, "rank": k}]
+        v = prepare(session.net, edits, session.data)
         m = paired_metrics(session, v, opts, detail=True, cancel=cancel)
         for field in (
             "logits",
@@ -220,7 +222,15 @@ def rank_scan(session, request, progress=None, cancel=None):
         train = evaluate(v.net, session.data, training_rows, session.device)
         measures = {}
         if benchmark:
-            actual = deploy_cost(session.net, v.net, layer, k, x)
+            if baseline:
+                # The unchanged endpoint must keep its actual layout and timing.
+                actual = {
+                    **baseline_cost,
+                    "mode": "factors" if isinstance(op, Factors) else "dense",
+                    "max_logit_difference": 0.0,
+                }
+            else:
+                actual = deploy_cost(session.net, v.net, layer, k, x)
             cost.append(actual)
             measures = {
                 "latency_ms": actual["latency_ms"],
@@ -234,10 +244,11 @@ def rank_scan(session, request, progress=None, cancel=None):
         rows.append(
             dict(
                 rank=k,
+                baseline=baseline,
                 energy=energy,
-                tail_sq=v.log[0]["tail_sq"],
+                tail_sq=0.0 if baseline else v.log[0]["tail_sq"],
                 factor_count=k * sum(w.shape),
-                storage=base_cost + min(k * sum(w.shape), w.numel()),
+                storage=n if baseline else base_cost + min(k * sum(w.shape), w.numel()),
                 train_acc=train["acc"],
                 gap=train["acc"] - m["edit"]["acc"],
                 changed=m["changed_fraction"],

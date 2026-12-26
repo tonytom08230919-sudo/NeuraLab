@@ -149,6 +149,26 @@ def test_weight_noise_bias_quantization_and_zero_rank(session):
     factored = fork_session(s, mode="C", layer="L3", rank=1)
     costs = rank_scan(factored, {"layer": "L3", "ranks": [1]})
     assert costs["rows"][0]["storage"] == sum(p.numel() for p in factored.net.parameters())
+    baseline = costs["rows"][-1]
+    assert baseline["baseline"] and baseline["layout"] == "factors"
+    assert baseline["tail_sq"] == 0 and baseline["changed"] == 0
+    assert baseline["measured_weights"] == baseline["storage"] == costs["count"]
+    assert costs["costs"][-1]["timings_ms"] == costs["baseline_cost"]["timings_ms"]
+    direct = paired_metrics(factored)
+    np.testing.assert_array_equal(costs["samples"]["logits"][-1], direct["clean"]["logits"])
+    np.testing.assert_array_equal(costs["samples"]["flips"][-1], direct["clean"]["flips"])
+
+
+def test_serialization_limit_counts_shared_weights_and_buffers(monkeypatch):
+    from neuralab.engine import cost
+
+    layer = torch.nn.Linear(3, 3)
+    model = torch.nn.Sequential(layer, layer)
+    model.register_buffer("buf", torch.zeros(5))
+    monkeypatch.setattr(cost, "_FILE_LIMIT", 2 * (9 + 3) * 4)
+    estimate = cost.model_cost(model, torch.randn(2, 3), repeats=1)
+    assert estimate["weights"] == 12 and estimate["bytes"] == 48
+    assert estimate["file_bytes"] is None
 
 
 @pytest.mark.parametrize(

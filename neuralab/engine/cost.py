@@ -10,14 +10,20 @@ from safetensors.torch import save
 
 from .models import Graph, graph_copy, replace_factors, weight_module
 
+_FILE_LIMIT = 96 * 1024**2
+
 
 @torch.no_grad()
 def model_cost(net, x, *, repeats=7):
     """Wall time including launches, synchronized on CUDA; excludes host/device transfers."""
     params = list(net.parameters())
-    weights = {k: v.detach().cpu().contiguous().clone() for k, v in net.state_dict().items()}
     weight_bytes = sum(p.numel() * p.element_size() for p in params)
-    file_bytes = len(save(weights)) if weight_bytes <= 96 * 1024**2 else None
+    # A file may contain buffers and multiple names for a shared parameter.
+    # Estimate its tensor payload before allocating any host-side copies.
+    state = net.state_dict()
+    file_bytes = None
+    if sum(v.nbytes for v in state.values()) <= _FILE_LIMIT:
+        file_bytes = len(save({k: v.detach().cpu().contiguous().clone() for k, v in state.items()}))
     result = {
         "weights": sum(p.numel() for p in params),
         "trainable": sum(p.numel() for p in params if p.requires_grad),
